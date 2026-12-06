@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}UPHARZ | Unlock the Joy of Gifting{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">A LITTLE JOY, MADE BY HAND</span>
+        <h1>Unlock the Joy<br><em>of Gifting.</em></h1>
+        <p>Handmade bouquets, tiny charms and thoughtful keepsakes — created with love to make someone's day a little brighter.</p>
+        <a class="btn dark" href="#shop">Explore the collection <span>→</span></a>
+        <div class="trust">✿ 100% handmade <span>✿</span> Made with care <span>✿</span> Gift-ready</div>
+    </div>
+    <div class="hero-art hero-photo">
+        <img src="{{ url_for('static', filename='images/teddy-bouquet.png') }}" alt="A handmade UPHARZ flower and teddy gift bouquet">
+        <div class="sticker">made<br>with love ♡</div>
+    </div>
+</section>
+
+<section class="promise">
+    <div><span class="promise-icon">✿</span><b>Thoughtfully handmade</b><small>Every piece has its own charm</small></div>
+    <div><span class="promise-icon">♡</span><b>Perfect for gifting</b><small>Little surprises, big smiles</small></div>
+    <div><span class="promise-icon">✧</span><b>Made with care</b><small>Soft, playful and special</small></div>
+</section>
+
+<section class="collection-section" id="collections">
+    <div class="collection-heading">
+        <span class="eyebrow">EXPLORE UPHARZ</span>
+        <h2>Shop by Collection</h2>
+        <p>Choose a highlight to see products from that collection.</p>
+    </div>
+    <div class="collection-rail" aria-label="Shop products by collection">
+        {% for c in collections %}
+        <button class="collection-item{% if loop.first %} active{% endif %}" type="button"
+                data-category-filter="{{ c.name }}" aria-label="Show {{ c.name }}">
+            <span class="collection-circle">
+                <img src="{{ url_for('static', filename='images/' ~ c.image) }}" alt="">
+            </span>
+            <span class="collection-name">{{ c.name }}</span>
+        </button>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section" id="shop">
+    <div class="section-head">
+        <div><span class="eyebrow">THE UPHARZ COLLECTION</span><h2 id="shop-heading">Bouquets</h2><p id="shop-description">Handmade pieces, created with love.</p></div>
+        <span class="muted">Handmade pieces · Small batches</span>
+    </div>
+    <div class="products" id="product-grid">
+        {% for p in products %}
+        {% set image = {
+            'bouquet-01': 'sunflower-bouquet.jpg',
+            'keychain-01': 'chick-keychain.png',
+            'bookmark-01': 'sunflower-keychain.png',
+            'hairband-01': 'floral-hairband.png',
+            'bouquet-02': 'blue-bouquet.png',
+            'magnet-01': 'sunflower-keychain.png'
+        }.get(p.id) %}
+        <article class="product-card" data-product-id="{{ p.id }}" data-product-category="{{ p.category }}">
+            <a class="product-art art-{{ loop.index }}" href="{{ url_for('product',pid=p.id) }}">
+                {% if image %}
+                    <img src="{{ url_for('static', filename='images/' ~ image) }}" alt="{{ p.name }}" loading="lazy">
+                {% else %}
+                    <span class="product-fallback" aria-hidden="true">{{ p.emoji }}</span>
+                {% endif %}
+                <small>UPHARZ ORIGINAL</small>
+            </a>
+            <div class="product-info">
+                <div><span class="category">{{ p.category }}</span><h3>{{ p.name }}</h3><p>₹{{ p.price }}</p></div>
+                <form method="post" action="{{ url_for('add_cart',pid=p.id) }}">
+                    <button class="add" {% if p.stock<1 %}disabled{% endif %}>{% if p.stock<1 %}Sold out{% else %}+ Add{% endif %}</button>
+                </form>
+            </div>
+            <small class="stockline">{% if p.stock<=5 %}Only {{ p.stock }} left · made in small batches{% else %}{{ p.stock }} available{% endif %}</small>
+        </article>
+        {% endfor %}
+    </div>
+    <p class="empty-category" id="empty-category" hidden>New handmade creations in this collection are coming soon. ♡</p>
+</section>
+
+<section class="agent-banner">
+    <div><span class="eyebrow">A LITTLE MAGIC BEHIND THE SCENES</span>
+        <h2>Meet the UPHARZ<br><em>Commerce Agent.</em></h2>
+        <p>Get help exploring our collection with the UPHARZ digital shopping assistant.</p>
+        <a class="btn light" href="{{ url_for('agent_page') }}">Talk to the agent →</a>
+    </div>
+    <div class="agent-orb">✦<small>AI</small></div>
+</section>
+
+<section class="founder-section">
+    <div class="founder-photo">
+        <img src="{{ url_for('static', filename='images/founder.jpg') }}" alt="UPHARZ founder speaking at an event" loading="lazy">
+    </div>
+    <div class="founder-copy">
+        <span class="eyebrow">THE PERSON BEHIND UPHARZ</span>
+        <h2>Handmade with a<br><em>personal touch.</em></h2>
+        <p>UPHARZ is built with creativity, care and a love for thoughtful gifting. Every order is a chance to make someone feel special.</p>
+        <span class="founder-signoff">With love, The Founder of UPHARZ ♡</span>
+    </div>
+</section>
+
+<section class="section testimonials-section" id="testimonials">
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">KIND WORDS, REAL CUSTOMERS</span>
+            <h2>What our customers say.</h2>
+            <p>Thank you for supporting handmade and sharing your happy moments with UPHARZ.</p>
+        </div>
+        <span class="muted">Shared customer feedback</span>
+    </div>
+    <div class="testimonial-slider-wrap">
+        <button class="testimonial-arrow prev" type="button" aria-label="Previous testimonials">‹</button>
+        <div class="testimonial-gallery" id="testimonial-slider">
+            {% for image in testimonial_images %}
+            <figure class="testimonial-image">
+                <img src="{{ url_for('static', filename='images/' ~ image) }}" alt="UPHARZ customer testimonial shared by the customer" loading="lazy">
+            </figure>
+            {% endfor %}
+        </div>
+        <button class="testimonial-arrow next" type="button" aria-label="Next testimonials">›</button>
+    </div>
+</section>
+
+<script>
+(() => {
+  const cards = [...document.querySelectorAll('.product-card[data-product-category]')];
+  const filters = [...document.querySelectorAll('[data-category-filter]')];
+  const heading = document.querySelector('#shop-heading');
+  const description = document.querySelector('#shop-description');
+  const empty = document.querySelector('#empty-category');
+  const descriptions = {
+    'Bouquets': 'Handmade floral gifts for every special moment.',
+    'Keychains': 'Tiny handmade charms to carry a little joy.',
+    'Pots': 'Cute handmade pot creations for desks and gifting.',
+    'Cartoons': 'Playful character-inspired handmade creations.',
+    'Accessories': 'Little handmade extras to brighten your everyday.'
+  };
+  function showCategory(category, button) {
+    filters.forEach(item => item.classList.toggle('active', item === button));
+    let visible = 0;
+    cards.forEach(card => {
+      const show = card.dataset.productCategory === category;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+    heading.textContent = category;
+    description.textContent = descriptions[category] || 'Handmade pieces, created with love.';
+    empty.hidden = visible !== 0;
+    document.querySelector('#shop').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  filters.forEach(button => button.addEventListener('click', () => showCategory(button.dataset.categoryFilter, button)));
+  const rail = document.querySelector('#testimonial-slider');
+  document.querySelector('.testimonial-arrow.prev')?.addEventListener('click', () => rail.scrollBy({left:-rail.clientWidth * .8, behavior:'smooth'}));
+  document.querySelector('.testimonial-arrow.next')?.addEventListener('click', () => rail.scrollBy({left:rail.clientWidth * .8, behavior:'smooth'}));
+  if (filters.length) showCategory(filters[0].dataset.categoryFilter, filters[0]);
+})();
+</script>
+{% endblock %}

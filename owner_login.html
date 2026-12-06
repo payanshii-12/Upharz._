@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Owner Login | UPHARZ{% endblock %}
+{% block content %}
+<section class="owner-login-wrap">
+    <div class="owner-login-card">
+        <span class="eyebrow">PRIVATE OWNER ACCESS</span>
+        <h1>Welcome back.</h1>
+        <p>This area is reserved for the UPHARZ store owner.</p>
+        <form method="post" class="owner-login-form">
+            <label>Username
+                <input type="text" name="username" autocomplete="username" required>
+            </label>
+            <label>Password
+                <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <button class="btn dark full" type="submit">Sign in to dashboard</button>
+        </form>
+        <a class="textlink" href="{{ url_for('home') }}">← Back to store</a>
+    </div>
+</section>
+{% endblock %}

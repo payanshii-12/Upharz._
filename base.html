@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fdf9f1">
+    <title>{% block title %}UPHARZ | Unlock the Joy of Gifting{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="topline">UPHARZ</div>
+    <header class="nav">
+        <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
+            <span></span><span></span><span></span>
+        </button>
+        <a class="brand brand-logo" href="{{ url_for('home') }}" aria-label="UPHARZ home">
+            <img src="{{ url_for('static', filename='images/upharz-logo.png') }}" alt="UPHARZ">
+        </a>
+        <div class="navright">
+            <a class="search-link" href="{{ url_for('home') }}#shop" aria-label="Shop">⌕</a>
+            <a class="bag-link" href="{{ url_for('cart') }}" aria-label="Shopping bag">♡ <b>{{ cart_count }}</b></a>
+        </div>
+    </header>
+    <div class="menu-backdrop" id="menu-backdrop"></div>
+    <aside class="site-menu" id="site-menu" aria-label="Website menu">
+        <div class="menu-heading"><strong>Menu</strong><button type="button" class="menu-close" aria-label="Close menu">×</button></div>
+        <a href="{{ url_for('home') }}">Home</a>
+        <button type="button" class="menu-sub-toggle" aria-expanded="false">Catalogue <span>›</span></button>
+        <div class="menu-submenu">
+            <a href="{{ url_for('home') }}#collections">Shop by Collection</a>
+            <a href="{{ url_for('home') }}#shop">All Products</a>
+        </div>
+        <a href="{{ url_for('home') }}#contact">Contact</a>
+        <a href="{{ url_for('track') }}">Track Order</a>
+        <a href="{{ url_for('about') }}">About Us</a>
+        <a href="{{ url_for('agent_page') }}">AI Shopping Assistant</a>
+        <a href="{{ url_for('cart') }}">My Cart</a>
+    </aside>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="site-footer" id="contact">
+        <a href="{{ url_for('home') }}" class="footer-logo">
+            <img src="{{ url_for('static', filename='images/upharz-logo.png') }}" alt="UPHARZ">
+        </a>
+        <p>Thoughtful little gifts, handcrafted with a whole lot of heart.</p>
+        <small>© 2026 UPHARZ · Unlock the Joy of Gifting</small>
+    </footer>
+<script>
+(() => {
+  const toggle = document.querySelector('.menu-toggle');
+  const menu = document.querySelector('.site-menu');
+  const backdrop = document.querySelector('.menu-backdrop');
+  const close = document.querySelector('.menu-close');
+  const subToggle = document.querySelector('.menu-sub-toggle');
+  const closeMenu = () => {
+    menu.classList.remove('open'); backdrop.classList.remove('show');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    backdrop.classList.toggle('show', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  close.addEventListener('click', closeMenu);
+  backdrop.addEventListener('click', closeMenu);
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+  subToggle.addEventListener('click', () => {
+    const open = subToggle.getAttribute('aria-expanded') !== 'true';
+    subToggle.setAttribute('aria-expanded', String(open));
+    menu.querySelector('.menu-submenu').classList.toggle('expanded', open);
+    subToggle.querySelector('span').textContent = open ? '⌄' : '›';
+  });
+})();
+</script>
+</body>
+</html>
