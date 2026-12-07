@@ -1,5 +1,332 @@
-{% extends 'base.html' %}{% block content %}<section class="adminhero"><div><span class="eyebrow">UPHARZ · CONTROL ROOM</span><h1>Store operations</h1><p>Orders, inventory and agent activity in one place.</p></div><a class="btn light" href="{{ url_for('agent_page') }}">Open AI Agent ↗</a><form method="post" action="{{ url_for('owner_logout') }}" class="owner-logout-form"><button class="btn light" type="submit">Log out</button></form></section><section class="adminwrap">
-<div class="panel scheduler-panel">
-  <div class="panelhead"><h2>Scheduler Agent</h2><span class="live">{{ 'ACTIVE' if scheduler_active else 'INACTIVE' }}</span></div>
-  <p>Automatic inventory monitoring runs every <b>{{ scan_hours }} hours</b>. Low-stock products are added to owner notifications and the agent activity log.</p>
-</div><div class="stats"><div><small>TOTAL ORDERS</small><strong>{{ stats.orders }}</strong></div><div><small>DEMO REVENUE</small><strong>₹{{ stats.revenue }}</strong></div><div><small>ORDERS · 24H</small><strong>{{ stats.last_24h }}</strong></div><div><small>BEST SELLER</small><strong class="best">{{ stats.best_seller }}</strong></div></div><div class="admincols"><div class="panel"><div class="panelhead"><h2>Inventory</h2><form method="post" action="{{ url_for('scan_stock') }}"><button class="outlinebtn">Run agent stock scan ↻</button></form></div>{% for p in products %}<div class="inventoryrow"><span>{{ p.emoji }}</span><div class="grow"><b>{{ p.name }}</b><small>{{ p.category }} · ₹{{ p.price }}</small></div><form method="post" action="{{ url_for('update_stock',pid=p.id) }}"><input type="number" name="stock" min="0" value="{{ p.stock }}"><button class="tinybtn">Save</button></form>{% if p.stock<=5 %}<i class="lowtag">LOW</i>{% endif %}</div>{% endfor %}</div><div class="panel"><div class="panelhead"><h2>Agent notifications</h2><form method="post" action="{{ url_for('read_notifications') }}"><button class="textbtn">Mark read</button></form></div>{% for n in notifications %}<div class="notice {{ n.kind }}"><b>{{ n.message }}</b><small>{{ n.created_at }}</small></div>{% else %}<p class="muted">No notifications yet.</p>{% endfor %}</div></div><div class="panel orderspanel"><h2>Recent orders</h2>{% for o in orders %}<div class="orderadmin"><div class="grow"><b>{{ o.id }}</b><small>{{ o.customer }} · {{ o.created_at }}</small></div><b>₹{{ o.total }}</b><form method="post" action="{{ url_for('update_order',oid=o.id) }}"><select name="status">{% for s in ['Confirmed','Packed','Shipped','Delivered','Cancelled'] %}<option {% if o.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="tinybtn">Update</button></form></div>{% else %}<p class="muted">No orders yet. Place a demo order from the storefront.</p>{% endfor %}</div><div class="panel"><div class="panelhead"><h2>Agent activity log</h2><span class="live">TOOL EXECUTIONS</span></div>{% for l in logs %}<div class="logrow"><span class="logdot"></span><div class="grow"><b>{{ l.agent }} · {{ l.action }}</b><small>{{ l.details }}</small></div><small>{{ l.created_at }}</small><i class="{{ l.status }}">{{ l.status }}</i></div>{% else %}<p class="muted">Agent actions will appear here when you place orders or use the agent.</p>{% endfor %}</div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<section class="adminhero">
+  <div>
+    <span class="eyebrow">UPHARZ · PRIVATE OWNER AREA</span>
+    <h1>Store operations</h1>
+    <p>Sales, orders, inventory, customer enquiries and AI agent activity.</p>
+  </div>
+  <form method="post" action="{{ url_for('owner_logout') }}" class="owner-logout-form">
+    <button class="btn light" type="submit">Log out</button>
+  </form>
+</section>
+
+<section class="adminwrap">
+  <div class="panel scheduler-panel">
+    <div class="panelhead">
+      <h2>Automated Inventory Agent</h2>
+      <span class="live">{{ 'ACTIVE' if scheduler_active else 'INACTIVE' }}</span>
+    </div>
+    <p>Automatic inventory monitoring runs every <b>{{ scan_hours }} hours</b>. Low-stock products are added to owner notifications and the activity log.</p>
+  </div>
+
+  <div class="stats">
+    <div><small>TOTAL ORDERS</small><strong>{{ stats.orders }}</strong></div>
+    <div><small>TOTAL REVENUE</small><strong>₹{{ stats.revenue }}</strong></div>
+    <div><small>ORDERS · 24H</small><strong>{{ stats.last_24h }}</strong></div>
+    <div><small>BEST SELLER</small><strong class="best">{{ stats.best_seller }}</strong></div>
+  </div>
+
+  <div class="admincols">
+    <div class="panel">
+      <div class="panelhead">
+        <h2>Inventory management</h2>
+        <form method="post" action="{{ url_for('scan_stock') }}">
+          <button class="outlinebtn" type="submit">Run stock scan ↻</button>
+        </form>
+      </div>
+      {% for p in products %}
+      <div class="inventoryrow">
+        <span>{{ p.emoji }}</span>
+        <div class="grow"><b>{{ p.name }}</b><small>{{ p.category }} · ₹{{ p.price }}</small></div>
+        <form method="post" action="{{ url_for('update_stock',pid=p.id) }}">
+          <input type="number" name="stock" min="0" value="{{ p.stock }}" aria-label="Stock quantity for {{ p.name }}">
+          <button class="tinybtn" type="submit">Save</button>
+        </form>
+        {% if p.stock <= 5 %}<i class="lowtag">LOW</i>{% endif %}
+      </div>
+      {% else %}
+      <p class="muted">No products found.</p>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <div class="panelhead">
+        <h2>Owner notifications</h2>
+        <form method="post" action="{{ url_for('read_notifications') }}">
+          <button class="textbtn" type="submit">Mark read</button>
+        </form>
+      </div>
+      {% for n in notifications %}
+      <div class="notice {{ n.kind }}"><b>{{ n.message }}</b><small>{{ n.created_at }}</small></div>
+      {% else %}
+      <p class="muted">No notifications yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel orderspanel">
+    <h2>Order management</h2>
+    {% for o in orders %}
+    <div class="orderadmin">
+      <div class="grow"><b>{{ o.id }}</b><small>{{ o.customer }} · {{ o.created_at }}</small></div>
+      <b>₹{{ o.total }}</b>
+      <form method="post" action="{{ url_for('update_order',oid=o.id) }}">
+        <select name="status" aria-label="Order status">
+          {% for s in ['Confirmed','Packed','Shipped','Delivered','Cancelled'] %}
+          <option {% if o.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button class="tinybtn" type="submit">Update</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="muted">No orders yet. Place a test order from the storefront.</p>
+    {% endfor %}
+  </div>
+
+  <div class="panel owner-agent-panel">
+    <div class="panelhead">
+      <h2>Private Owner AI Agent</h2>
+      <span class="live">OWNER TOOLS</span>
+    </div>
+    <p class="muted">Use this area for sales reports, stock checks, product catalogue queries and order lookups. These controls belong in the owner dashboard, not the customer storefront.</p>
+    <div class="chatbody" id="owner-agent-chat">
+      <div class="bubble bot">Hello! I can check store performance, inventory, product records and order status. What would you like me to do?</div>
+    </div>
+    <div class="suggestions">
+      <button type="button" onclick="askOwner('Show sales report')">Sales report</button>
+      <button type="button" onclick="askOwner('Check low stock')">Check low stock</button>
+      <button type="button" onclick="askOwner('Show scheduler status')">Scheduler status</button>
+      <button type="button" onclick="askOwner('Show all products')">Product catalogue</button>
+    </div>
+    <form id="owner-agent-form" class="chatform">
+      <input id="owner-agent-message" placeholder="Ask your private store agent…" autocomplete="off" required>
+      <button type="submit">Send ↑</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panelhead"><h2>Agent activity log</h2><span class="live">TOOL EXECUTIONS</span></div>
+    {% for l in logs %}
+    <div class="logrow">
+      <span class="logdot"></span>
+      <div class="grow"><b>{{ l.agent }} · {{ l.action }}</b><small>{{ l.details }}</small></div>
+      <small>{{ l.created_at }}</small>
+      <i class="{{ l.status }}">{{ l.status }}</i>
+    </div>
+    {% else %}
+    <p class="muted">Agent actions will appear here when tools are executed.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<script>
+(() => {
+  const chat = document.getElementById('owner-agent-chat');
+  const form = document.getElementById('owner-agent-form');
+  const input = document.getElementById('owner-agent-message');
+
+  function bubble(text, who) {
+    const item = document.createElement('div');
+    item.className = 'bubble ' + who;
+    item.textContent = text;
+    chat.appendChild(item);
+    chat.scrollTop = chat.scrollHeight;
+    return item;
+  }
+
+  async function askOwner(message) {
+    if (!message || !message.trim()) return;
+    input.value = '';
+    bubble(message, 'user');
+    const waiting = bubble('Checking owner tools…', 'bot');
+    try {
+      const response = await fetch('/api/agent', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.reply || 'Agent request failed.');
+      waiting.textContent = data.reply || 'The agent completed the request.';
+    } catch (error) {
+      waiting.textContent = 'The agent could not complete this request. Check the Render application logs for the exact error.';
+    }
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    askOwner(input.value.trim());
+  });
+  window.askOwner = askOwner;
+})();
+</script>
+{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<section class="adminhero">
+  <div>
+    <span class="eyebrow">UPHARZ · PRIVATE OWNER AREA</span>
+    <h1>Store operations</h1>
+    <p>Sales, orders, inventory, customer enquiries and AI agent activity.</p>
+  </div>
+  <form method="post" action="{{ url_for('owner_logout') }}" class="owner-logout-form">
+    <button class="btn light" type="submit">Log out</button>
+  </form>
+</section>
+
+<section class="adminwrap">
+  <div class="panel scheduler-panel">
+    <div class="panelhead">
+      <h2>Automated Inventory Agent</h2>
+      <span class="live">{{ 'ACTIVE' if scheduler_active else 'INACTIVE' }}</span>
+    </div>
+    <p>Automatic inventory monitoring runs every <b>{{ scan_hours }} hours</b>. Low-stock products are added to owner notifications and the activity log.</p>
+  </div>
+
+  <div class="stats">
+    <div><small>TOTAL ORDERS</small><strong>{{ stats.orders }}</strong></div>
+    <div><small>TOTAL REVENUE</small><strong>₹{{ stats.revenue }}</strong></div>
+    <div><small>ORDERS · 24H</small><strong>{{ stats.last_24h }}</strong></div>
+    <div><small>BEST SELLER</small><strong class="best">{{ stats.best_seller }}</strong></div>
+  </div>
+
+  <div class="admincols">
+    <div class="panel">
+      <div class="panelhead">
+        <h2>Inventory management</h2>
+        <form method="post" action="{{ url_for('scan_stock') }}">
+          <button class="outlinebtn" type="submit">Run stock scan ↻</button>
+        </form>
+      </div>
+      {% for p in products %}
+      <div class="inventoryrow">
+        <span>{{ p.emoji }}</span>
+        <div class="grow"><b>{{ p.name }}</b><small>{{ p.category }} · ₹{{ p.price }}</small></div>
+        <form method="post" action="{{ url_for('update_stock',pid=p.id) }}">
+          <input type="number" name="stock" min="0" value="{{ p.stock }}" aria-label="Stock quantity for {{ p.name }}">
+          <button class="tinybtn" type="submit">Save</button>
+        </form>
+        {% if p.stock <= 5 %}<i class="lowtag">LOW</i>{% endif %}
+      </div>
+      {% else %}
+      <p class="muted">No products found.</p>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <div class="panelhead">
+        <h2>Owner notifications</h2>
+        <form method="post" action="{{ url_for('read_notifications') }}">
+          <button class="textbtn" type="submit">Mark read</button>
+        </form>
+      </div>
+      {% for n in notifications %}
+      <div class="notice {{ n.kind }}"><b>{{ n.message }}</b><small>{{ n.created_at }}</small></div>
+      {% else %}
+      <p class="muted">No notifications yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel orderspanel">
+    <h2>Order management</h2>
+    {% for o in orders %}
+    <div class="orderadmin">
+      <div class="grow"><b>{{ o.id }}</b><small>{{ o.customer }} · {{ o.created_at }}</small></div>
+      <b>₹{{ o.total }}</b>
+      <form method="post" action="{{ url_for('update_order',oid=o.id) }}">
+        <select name="status" aria-label="Order status">
+          {% for s in ['Confirmed','Packed','Shipped','Delivered','Cancelled'] %}
+          <option {% if o.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button class="tinybtn" type="submit">Update</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="muted">No orders yet. Place a test order from the storefront.</p>
+    {% endfor %}
+  </div>
+
+  <div class="panel owner-agent-panel">
+    <div class="panelhead">
+      <h2>Private Owner AI Agent</h2>
+      <span class="live">OWNER TOOLS</span>
+    </div>
+    <p class="muted">Use this area for sales reports, stock checks, product catalogue queries and order lookups. These controls belong in the owner dashboard, not the customer storefront.</p>
+    <div class="chatbody" id="owner-agent-chat">
+      <div class="bubble bot">Hello! I can check store performance, inventory, product records and order status. What would you like me to do?</div>
+    </div>
+    <div class="suggestions">
+      <button type="button" onclick="askOwner('Show sales report')">Sales report</button>
+      <button type="button" onclick="askOwner('Check low stock')">Check low stock</button>
+      <button type="button" onclick="askOwner('Show scheduler status')">Scheduler status</button>
+      <button type="button" onclick="askOwner('Show all products')">Product catalogue</button>
+    </div>
+    <form id="owner-agent-form" class="chatform">
+      <input id="owner-agent-message" placeholder="Ask your private store agent…" autocomplete="off" required>
+      <button type="submit">Send ↑</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panelhead"><h2>Agent activity log</h2><span class="live">TOOL EXECUTIONS</span></div>
+    {% for l in logs %}
+    <div class="logrow">
+      <span class="logdot"></span>
+      <div class="grow"><b>{{ l.agent }} · {{ l.action }}</b><small>{{ l.details }}</small></div>
+      <small>{{ l.created_at }}</small>
+      <i class="{{ l.status }}">{{ l.status }}</i>
+    </div>
+    {% else %}
+    <p class="muted">Agent actions will appear here when tools are executed.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<script>
+(() => {
+  const chat = document.getElementById('owner-agent-chat');
+  const form = document.getElementById('owner-agent-form');
+  const input = document.getElementById('owner-agent-message');
+
+  function bubble(text, who) {
+    const item = document.createElement('div');
+    item.className = 'bubble ' + who;
+    item.textContent = text;
+    chat.appendChild(item);
+    chat.scrollTop = chat.scrollHeight;
+    return item;
+  }
+
+  async function askOwner(message) {
+    if (!message || !message.trim()) return;
+    input.value = '';
+    bubble(message, 'user');
+    const waiting = bubble('Checking owner tools…', 'bot');
+    try {
+      const response = await fetch('/api/agent', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.reply || 'Agent request failed.');
+      waiting.textContent = data.reply || 'The agent completed the request.';
+    } catch (error) {
+      waiting.textContent = 'The agent could not complete this request. Check the Render application logs for the exact error.';
+    }
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    askOwner(input.value.trim());
+  });
+  window.askOwner = askOwner;
+})();
+</script>
+{% endblock %}
